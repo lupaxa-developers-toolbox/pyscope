@@ -76,9 +76,12 @@ def test_shared_quota_is_one_allowance() -> None:
 
 
 def test_rate_limit_token_cost() -> None:
+    def record_count(records: list[int]) -> int:
+        return len(records)
+
     with isolated_state(), virtual_time():
 
-        @rate_limit(capacity=3, refill_rate=0, algorithm="token-bucket", initial=3, cost=lambda records: len(records))
+        @rate_limit(capacity=3, refill_rate=0, algorithm="token-bucket", initial=3, cost=record_count)
         def process(records: list[int]) -> int:
             return len(records)
 

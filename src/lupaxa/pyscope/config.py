@@ -158,7 +158,7 @@ def parse_simple_yaml(text: str) -> dict[str, Any]:
         if isinstance(parent, list):
             raise ConfigurationError("Expected a list item.")
         if remainder == "":
-            container: Any = [] if False else {}
+            container: dict[str, Any] = {}
             parent[key] = container
             stack.append((indent, container))
             continue

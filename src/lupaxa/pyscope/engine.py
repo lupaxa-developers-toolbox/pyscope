@@ -398,7 +398,7 @@ def _drive(func: Callable[..., Any], args: tuple[Any, ...], kwargs: dict[str, An
                 started_attempt = ctx.clock.monotonic()
                 result = _invoke(func, ctx, policies)
                 _sample("attempt", ctx.clock.monotonic() - started_attempt)
-            except BaseException as exc:
+            except Exception as exc:
                 ctx.exception = exc
                 ctx.primary_ok = False
                 _settle(ctx, policies, store, ok=False)
@@ -474,7 +474,7 @@ async def _drive_async(func: Callable[..., Any], args: tuple[Any, ...], kwargs: 
         except TimeoutError as exc:
             _settle(ctx, policies, store, ok=False)
             raise TimeoutExceeded("Asynchronous timeout elapsed.", report={"cancellation requested": True, "underlying execution terminated": False}) from exc
-        except BaseException as exc:
+        except Exception as exc:
             ctx.exception = exc
             ctx.primary_ok = False
             _settle(ctx, policies, store, ok=False)
@@ -639,7 +639,7 @@ def _invoke(func: Callable[..., Any], ctx: Context, policies: tuple[Policy, ...]
         def _target() -> None:
             try:
                 holder["result"] = func(*ctx.args, **ctx.kwargs)
-            except BaseException as exc:
+            except Exception as exc:
                 holder["error"] = exc
             finally:
                 holder["done"] = True
@@ -1116,8 +1116,6 @@ def trace_execution(path: str | None = None) -> Any:
         finally:
             _SETTINGS["trace"] = previous
             if path:
-                import json
-
                 with open(path, "a", encoding="utf-8") as handle:
                     for event in _TRACE[start:]:
                         handle.write(json.dumps(event, default=str) + "\n")

@@ -203,7 +203,7 @@ def test_queue_wait_can_expire() -> None:
         gate = ExecutionQueue(limit=1, max_wait=0.2)
         started = threading.Event()
         release = threading.Event()
-        errors: list[BaseException] = []
+        errors: list[Exception] = []
 
         @gate
         def work(hold: bool) -> None:
@@ -217,7 +217,7 @@ def test_queue_wait_can_expire() -> None:
         def waiting() -> None:
             try:
                 work(False)
-            except BaseException as exc:
+            except Exception as exc:
                 errors.append(exc)
 
         waiter = _thread(waiting)
